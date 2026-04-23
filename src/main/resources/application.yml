@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: notification-system
+  datasource:
+    url: jdbc:postgresql://localhost:5432/university_notifications
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.university.notifications: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

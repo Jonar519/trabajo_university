@@ -1,0 +1,107 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+package "controller" {
+  class NotificationController
+}
+
+package "service" {
+  interface NotificationService
+  class NotificationServiceImpl
+}
+
+package "repository" {
+  interface NotificationRepository
+}
+
+package "dto" {
+  class CreateNotificationRequest
+  class NotificationResponse
+  class ApiErrorResponse
+}
+
+package "model" {
+  abstract class Notification {
+    - id: Long
+    - code: String
+    - recipient: String
+    - message: String
+    - sentAt: LocalDateTime
+    - status: NotificationStatus
+    - channel: NotificationChannel
+    - type: NotificationType
+  }
+
+  class EmailNotification {
+    - emailAddress: String
+    - subject: String
+  }
+
+  class SmsNotification {
+    - phoneNumber: String
+  }
+
+  class PushNotification {
+    - deviceToken: String
+    - title: String
+  }
+
+  enum NotificationStatus
+  enum NotificationChannel
+  enum NotificationType
+}
+
+package "factory" {
+  interface NotificationFactory {
+    + supports(): NotificationChannel
+    + create(request): Notification
+  }
+  class EmailNotificationFactory
+  class SmsNotificationFactory
+  class PushNotificationFactory
+}
+
+package "strategy" {
+  interface NotificationSenderStrategy {
+    + supports(): NotificationChannel
+    + send(notification): void
+  }
+  class EmailNotificationSenderStrategy
+  class SmsNotificationSenderStrategy
+  class PushNotificationSenderStrategy
+}
+
+package "mapper" {
+  class NotificationMapper
+}
+
+package "exception" {
+  class GlobalExceptionHandler
+  class ResourceNotFoundException
+  class InvalidNotificationRequestException
+  class NotificationDispatchException
+}
+
+NotificationController --> NotificationService
+NotificationServiceImpl ..|> NotificationService
+NotificationServiceImpl --> NotificationRepository
+NotificationServiceImpl --> NotificationMapper
+NotificationServiceImpl o--> NotificationFactory
+NotificationServiceImpl o--> NotificationSenderStrategy
+NotificationRepository --> Notification
+NotificationMapper --> Notification
+NotificationMapper --> NotificationResponse
+NotificationFactory <|.. EmailNotificationFactory
+NotificationFactory <|.. SmsNotificationFactory
+NotificationFactory <|.. PushNotificationFactory
+NotificationSenderStrategy <|.. EmailNotificationSenderStrategy
+NotificationSenderStrategy <|.. SmsNotificationSenderStrategy
+NotificationSenderStrategy <|.. PushNotificationSenderStrategy
+Notification <|-- EmailNotification
+Notification <|-- SmsNotification
+Notification <|-- PushNotification
+NotificationController --> CreateNotificationRequest
+NotificationController --> NotificationResponse
+GlobalExceptionHandler --> ApiErrorResponse
+@enduml
